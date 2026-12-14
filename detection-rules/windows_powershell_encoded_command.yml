@@ -1,0 +1,27 @@
+title: PowerShell Encoded Command Execution
+id: 8a5f2c91-7d34-4b61-9e82-3c5f1a7d9024
+status: experimental
+description: Detects PowerShell processes launched with encoded command arguments.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Cyberion ThreatShield
+date: 2026/12/14
+tags:
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    product: windows
+    category: process_creation
+    service: sysmon
+detection:
+    selection_image:
+        Image|endswith: '\powershell.exe'
+    selection_encoded:
+        CommandLine|contains:
+            - '-EncodedCommand'
+            - '-enc '
+    condition: selection_image and selection_encoded
+falsepositives:
+    - Legitimate administrative automation
+    - Approved software deployment scripts
+level: medium
