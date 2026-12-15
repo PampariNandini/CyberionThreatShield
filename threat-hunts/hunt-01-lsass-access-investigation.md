@@ -1,206 +1,171 @@
-# Threat Hunt 1: Suspicious LSASS Access Investigation
+# Threat Hunt 1: LSASS Credential Access Investigation
 
-## 1. Hunt Information
+## 1. Hunt Overview
 
-- Hunt ID: CT-HUNT-001
+- Hunt ID: CT-TH-001
 - Title: Investigation of Suspicious LSASS Process Access
-- Platform: Windows
-- Data Source: Splunk Attack Data
-- Dataset Scenario: MITRE ATT&CK T1003.001 - LSASS Memory
-- Hunt Type: Hypothesis-driven threat hunt
-- Classification: Controlled lab simulation
-- Status: Completed
+- Data source: Splunk Attack Data
+- Telemetry: Windows Sysmon
+- Primary event IDs: 1, 5, 8, 10, 11
+- MITRE ATT&CK: T1003 - OS Credential Dumping
+- Sub-technique: T1003.001 - LSASS Memory
+- Hunt classification: Controlled lab activity investigation
 
 ## 2. Hypothesis
 
-An executable running from a user-writable temporary directory may attempt to access the Local Security Authority Subsystem Service (LSASS) process with excessive permissions and create a remote thread.
+An executable operating from a temporary directory may attempt to access the Local Security Authority Subsystem Service (LSASS), create remote threads, and perform suspicious file operations consistent with credential-dumping behavior.
 
-Such behavior may indicate credential-dumping activity.
+The investigation aims to identify unusual source processes accessing LSASS and correlate process access with surrounding endpoint telemetry.
 
-## 3. Objectives
+## 3. Investigation Scope
 
-- Identify processes accessing LSASS.
-- Investigate unusual process access permissions.
-- Identify remote thread creation targeting LSASS.
-- Correlate process creation, file creation, and process termination events.
-- Evaluate suspicious activity while considering legitimate administrative tools.
+The investigation focused on:
 
-## 4. Data Sources
+- Sysmon Event ID 1: Process creation.
+- Sysmon Event ID 5: Process termination.
+- Sysmon Event ID 8: CreateRemoteThread.
+- Sysmon Event ID 10: Process access.
+- Sysmon Event ID 11: File creation.
 
-The investigation used the following telemetry:
+The primary dataset was collected from the Splunk Attack Data repository and includes an Atomic Red Team T1003.001 LSASS memory scenario.
 
-| Event ID | Telemetry | Purpose |
-|---|---|---|
-| Sysmon 1 | Process Creation | Identify executable and command line |
-| Sysmon 5 | Process Termination | Establish process termination |
-| Sysmon 8 | Create Remote Thread | Identify remote thread creation |
-| Sysmon 10 | Process Access | Investigate LSASS access |
-| Sysmon 11 | File Create | Identify related file creation |
+## 4. Hunting Methodology
 
-Dataset files:
-- datasets/raw/windows-sysmon/windows-sysmon.log
-- datasets/raw/windows-security/windows-security.log
+### Step 1: Identify LSASS process access
 
-## 5. Hunting Methodology
+Sysmon Event ID 10 records were filtered for events where TargetImage referred to lsass.exe.
 
-The investigation followed these steps:
+Results:
+- Total LSASS process-access events: 163.
+- svchost.exe: 101 events.
+- Temporary-directory executable: 38 events.
+- taskmgr.exe: 6 events.
+- procdump64.exe: 4 events.
+- procdump.exe: 2 events.
+- Outflank-Dumpert.exe: 2 events.
+- notprocdump64.exe: 2 events.
+- notprocdump.exe: 1 event.
+- Other Windows processes: remaining events.
 
-1. Filter Sysmon Event ID 10 records targeting lsass.exe.
-2. Group events by SourceImage and GrantedAccess.
-3. Identify unusual executables and high-access permissions.
-4. Examine Sysmon Event ID 8 for remote thread creation targeting LSASS.
-5. Correlate process creation and termination events.
-6. Review file creation activity associated with the suspicious executable.
-7. Evaluate findings against the controlled Atomic Red Team scenario.
+### Step 2: Investigate suspicious temporary executable
 
-## 6. Hunting Queries
+A temporary executable was identified:
 
-### Query 1: LSASS Process Access
+C:\Users\ADMINI~1\AppData\Local\Temp\644c305e-30f4-470b-b616-d924c3206d1d.exe
 
-- Event ID: `10`
-- TargetImage ends with `\lsass.exe`
+The executable was associated with:
+- 38 Sysmon Event ID 10 records targeting LSASS.
+- 37 Sysmon Event ID 8 remote-thread creation events targeting LSASS.
+- 2 Sysmon Event ID 1 process-creation records.
+- 1 Sysmon Event ID 11 file-creation record.
+- 2 Sysmon Event ID 5 process-termination records.
 
-Purpose: Identify processes accessing LSASS.
+The process-creation telemetry included the command:
 
-### Query 2: Remote Thread Creation
+C:\AtomicRedTeam\atomics\T1003.001\bin\wce.exe -o C:\Users\ADMINI~1\AppData\Local\Temp\wce-output.txt
 
-- Event ID: `8`
-- TargetImage ends with `\lsass.exe`
+A second process instance used the -S argument.
 
-Purpose: Identify processes creating remote threads in LSASS.
-
-### Query 3: Process Creation
-
-- Event ID: `1`
-- Image contains `\AppData\Local\Temp\`
-
-Purpose: Identify executable launches from a user-writable temporary directory.
-
-### Query 4: File Creation
-
-- Event ID: `11`
-- TargetFilename: `C:\Windows\Temp\wceaux.dll`
-
-Purpose: Correlate file creation with suspicious process activity.
-
-Note: These are generic investigation filters, not executable SIEM queries.
-
-## 7. Findings
-
-### Finding 1: LSASS Process Access
-
-- Total Sysmon Event ID 10 events targeting LSASS: 163.
-- Temporary executable access events: 38.
-- GrantedAccess: 0x1fffff.
-- Source:
-  C:\Users\ADMINI~1\AppData\Local\Temp\644c305e-30f4-470b-b616-d924c3206d1d.exe
-- Target: C:\Windows\system32\lsass.exe
-
-Assessment: Suspicious process access observed in the controlled test dataset.
-
-### Finding 2: Remote Thread Creation
-
-- Total Sysmon Event ID 8 events targeting LSASS: 37.
-- All 37 were associated with the same temporary executable.
-
-Assessment: Consistent with the simulated credential-access scenario.
-
-### Finding 3: Process Execution
-
-Two process creation events were associated with the temporary executable.
-
-First execution:
-- C:\AtomicRedTeam\atomics\T1003.001\bin\wce.exe -o C:\Users\ADMINI~1\AppData\Local\Temp\wce-output.txt
-
-Second execution:
-- C:\Users\ADMINI~1\AppData\Local\Temp\644c305e-30f4-470b-b616-d924c3206d1d.exe -S
-
-### Finding 4: Related File Creation
-
-One Sysmon Event ID 11 event recorded creation of:
+The file-creation event involved:
 
 C:\Windows\Temp\wceaux.dll
 
-### Finding 5: Process Termination
+### Step 3: Correlate the event timeline
 
-Two Sysmon Event ID 5 events recorded termination of processes associated with the temporary executable.
+The observed activity occurred on 2020-11-03.
 
-## 8. Event Summary
+The process-creation, LSASS process-access, remote-thread creation, file-creation, and process-termination events provide a correlated sequence consistent with the Atomic Red Team LSASS credential-access simulation.
 
-| Event ID | Observed Events | Description |
-|---|---:|---|
-| 1 | 2 | Process creation |
-| 8 | 37 | Remote thread creation |
-| 10 | 38 | LSASS process access |
-| 11 | 1 | File creation |
-| 5 | 2 | Process termination |
-| Total | 80 | Correlated event records |
+The telemetry indicates simulated credential-dumping behavior. It does not independently establish successful credential extraction.
 
-These are telemetry observations, not 80 separate attacks.
+### Step 4: Examine other process-access activity
 
-## 9. False Positive Considerations
+The investigation also examined Sysmon Event ID 10 events targeting:
 
-LSASS access alone does not prove malicious activity.
+C:\Windows\sysmon64.exe
 
-Legitimate processes such as Windows services, Task Manager, and approved diagnostic tools may access LSASS.
+Total events: 3,718.
 
-Consider:
-- Verify process path and digital signature.
-- Review parent process and command line.
-- Examine GrantedAccess values in context.
-- Correlate process access with remote thread creation.
-- Check whether activity is associated with approved security testing.
-- Avoid alerting on every process that accesses LSASS.
+Source distribution:
+- svchost.exe: 3,703.
+- taskmgr.exe: 5.
+- lsass.exe: 4.
+- services.exe: 4.
+- csrss.exe: 2.
 
-## 10. MITRE ATT&CK Mapping
+The dominant svchost.exe activity was repetitive. The smaller set of events included RPC-related call traces from LSASS and services.exe, Windows subsystem activity from csrss.exe, and Task Manager process inspection.
 
-| Technique | ID | Relevance |
+These events targeted the Sysmon process, not LSASS. They were excluded from the LSASS credential-access finding and did not justify a separate detection rule.
+
+## 5. Detection Findings
+
+The investigation identified a temporary-directory executable accessing LSASS with GrantedAccess 0x1fffff.
+
+The same executable was associated with remote-thread creation targeting LSASS.
+
+The correlation of process creation, process access, remote-thread creation, and file creation provides stronger evidence than any individual event alone.
+
+The dataset also contained known credential-dumping tool names, including ProcDump and Outflank-Dumpert. These were treated as supporting detection evidence and not as proof of a separate real-world compromise.
+
+## 6. False-Positive Considerations
+
+Potential false-positive sources identified during the investigation:
+
+- svchost.exe and other Windows service processes.
+- Task Manager process inspection.
+- Windows subsystem processes such as csrss.exe.
+- Legitimate administrative and diagnostic utilities.
+- High-access masks without suspicious process context.
+
+Detection logic should correlate the target process, source process, access rights, file paths, and surrounding telemetry rather than alerting on a high-access mask alone.
+
+The 3,718 events targeting sysmon64.exe were excluded from the LSASS finding because the target process was different.
+
+## 7. Existing Detection Coverage
+
+The following project rules provide coverage for the observed behavior:
+
+| Rule | Detection |
+|---|---|
+| Rule 1 | Known credential-dumping tools accessing LSASS |
+| Rule 3 | Rundll32 Comsvcs LSASS dump activity |
+| Rule 4 | Remote thread creation targeting LSASS |
+| Rule 5 | LSASS dump-file creation |
+| Rule 6 | Temporary-directory executable accessing LSASS |
+
+Rule 2 covers encoded PowerShell execution and is separate from the primary LSASS behavior investigated here.
+
+## 8. MITRE ATT&CK Mapping
+
+| Technique | Name | Relevance |
 |---|---|---|
-| OS Credential Dumping | T1003 | Credential-access behavior |
-| LSASS Memory | T1003.001 | LSASS memory access |
-| Process Injection | T1055 | Remote thread creation behavior |
+| T1003 | OS Credential Dumping | Primary behavior |
+| T1003.001 | LSASS Memory | Primary sub-technique |
+| T1055 | Process Injection | Remote-thread creation telemetry |
 
-T1055 is supporting behavioral context; remote thread creation alone does not establish successful process injection.
+The mapping identifies relevant observed behavior; it does not claim that every technique was successfully executed beyond the available telemetry.
 
-## 11. Detection Coverage
+## 9. Hunt Conclusion
 
-Relevant project rules:
+The hypothesis was supported by the collected telemetry.
 
-- windows_lsass_credential_dumping.yml
-- windows_lsass_remote_thread_creation.yml
-- windows_lsass_dump_file_creation.yml
-- windows_lsass_temp_directory_access.yml
+A temporary-directory executable associated with an Atomic Red Team T1003.001 scenario generated repeated LSASS process-access events and remote-thread creation events.
 
-These rules cover different parts of the observed behavior. Correlate their matches rather than treating them as independent confirmed attacks.
+The combined telemetry is consistent with controlled credential-dumping simulation activity.
 
-## 12. Hunt Conclusion
+No conclusion of real-world compromise or successful credential extraction is made.
 
-The investigation identified a sequence of events consistent with a controlled LSASS credential-access simulation involving a temporary executable.
+The investigation also identified substantial background process-access activity against sysmon64.exe. This activity was examined separately and excluded from the LSASS finding.
 
-Evidence includes:
-- Repeated LSASS process access.
-- Remote thread creation targeting LSASS.
-- Temporary executable process creation.
-- Related DLL file creation.
-- Subsequent process termination.
+## 10. Limitations
 
-The dataset is associated with an Atomic Red Team T1003.001 test scenario. It does not establish a real-world compromise or successful credential extraction.
+- The dataset represents controlled lab activity.
+- Repeated events do not represent separate attacks.
+- Process-access telemetry alone does not prove successful credential extraction.
+- Some Windows processes legitimately access other processes.
+- The investigation is limited to the available dataset and recorded telemetry.
+- No live endpoint response or production compromise assessment was performed.
 
-## 13. Limitations
+## 11. Deliverable Status
 
-- Findings are based on a supplied test dataset.
-- The dataset represents controlled security testing.
-- Repeated telemetry events do not represent separate attacks.
-- Successful credential extraction was not independently established.
-- Production-system compromise was not established.
-
-## 14. Recommendations
-
-1. Monitor processes accessing LSASS with unusual permissions.
-2. Correlate LSASS access with remote thread creation.
-3. Investigate executable launches from temporary directories.
-4. Review process ancestry and executable signatures.
-5. Tune detections to reduce false positives.
-6. Use multiple telemetry sources to validate suspicious activity.
-
----
+Threat Hunt 1 documents the hypothesis, investigation scope, event correlation, findings, false-positive considerations, detection coverage, ATT&CK mapping, and limitations.
