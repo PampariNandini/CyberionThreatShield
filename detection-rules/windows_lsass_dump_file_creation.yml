@@ -1,0 +1,25 @@
+title: LSASS Memory Dump File Creation
+id: 6f2a9c81-4d73-4b15-ae62-9c8d1f5b7034
+status: experimental
+description: Detects creation of files with LSASS-related names and dump file extensions.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion ThreatShield
+date: 2026/12/15
+tags:
+    - attack.credential_access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: file_event
+    service: sysmon
+detection:
+    selection:
+        TargetFilename|contains: 'lsass'
+        TargetFilename|endswith: '.dmp'
+    condition: selection
+falsepositives:
+    - Authorized memory diagnostics
+    - Approved security testing
+    - Legitimate troubleshooting activities
+level: high
