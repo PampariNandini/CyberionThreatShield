@@ -1,0 +1,26 @@
+title: LSASS Memory Dump Through Rundll32 Comsvcs
+id: 3c7a9e12-6d45-4f81-a2b9-8e5c1d7f3046
+status: experimental
+description: Detects rundll32 execution using comsvcs.dll MiniDump functionality.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion ThreatShield
+date: 2026/12/15
+tags:
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_creation
+    service: sysmon
+detection:
+    selection_image:
+        Image|endswith: '\rundll32.exe'
+    selection_dll:
+        CommandLine|contains: 'comsvcs.dll'
+    selection_dump:
+        CommandLine|contains: 'MiniDump'
+    condition: selection_image and selection_dll and selection_dump
+falsepositives:
+    - Authorized security testing
+    - Approved memory-diagnostic activity
+level: critical
