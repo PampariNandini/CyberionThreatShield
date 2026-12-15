@@ -1,0 +1,26 @@
+title: Suspicious LSASS Access from Temporary Directory
+id: 7a3d9e21-5c64-4f80-bb12-8d6e2a1c9035
+status: experimental
+description: Detects processes running from temporary directories accessing LSASS with extensive process access rights.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion ThreatShield
+date: 2026/12/15
+tags:
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+    service: sysmon
+detection:
+    selection_target:
+        TargetImage|endswith: '\lsass.exe'
+    selection_source:
+        SourceImage|contains: '\AppData\Local\Temp\'
+    selection_access:
+        GrantedAccess: '0x1fffff'
+    condition: selection_target and selection_source and selection_access
+falsepositives:
+    - Authorized security testing
+    - Legitimate administrative utilities
+level: high
