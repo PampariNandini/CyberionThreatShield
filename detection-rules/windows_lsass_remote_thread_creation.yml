@@ -1,0 +1,24 @@
+title: Suspicious Remote Thread Creation in LSASS
+id: 5e9b3c71-2a64-4d80-bf15-7c8e1a6d9032
+status: experimental
+description: Detects remote thread creation targeting the LSASS process.
+references:
+    - https://attack.mitre.org/techniques/T1055/
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion ThreatShield
+date: 2026/12/15
+tags:
+    - attack.t1055
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: create_remote_thread
+    service: sysmon
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+    condition: selection
+falsepositives:
+    - Authorized security testing
+    - Legitimate security software
+level: high
