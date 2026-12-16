@@ -1,0 +1,26 @@
+title: Suspicious Network Agent Execution from Public Directory
+id: 7b3e9d21-6c54-4a82-9f17-2d8a5c61e403
+status: experimental
+description: Detects processes executing from the Public user directory with socket and contact network arguments.
+references:
+    - https://attack.mitre.org/techniques/T1036/005/
+author: Cyberion ThreatShield
+date: 2026/12/16
+tags:
+    - attack.t1036.005
+logsource:
+    product: windows
+    category: process_creation
+    service: sysmon
+detection:
+    selection_path:
+        Image|startswith: 'C:\Users\Public\'
+    selection_socket:
+        CommandLine|contains: '-socket'
+    selection_contact:
+        CommandLine|contains: '-contact'
+    condition: selection_path and selection_socket and selection_contact
+falsepositives:
+    - Authorized network diagnostic agents
+    - Approved security testing tools
+level: medium
