@@ -15,7 +15,7 @@ A technique listed in this matrix is not automatically evidence of an attack.
 ## 2. Project Evidence
 
 The matrix is based on:
-- Six existing Sigma detection rules.
+- Seven existing Sigma detection rules.
 - Threat Hunt 1: LSASS Access Investigation (CT-TH-001).
 - Threat Hunt 2: PowerShell Execution Investigation (CT-TH-002).
 - Incident Case 1: LSASS Credential Access Investigation (CT-IR-001).
@@ -31,6 +31,7 @@ The matrix is based on:
 | T1055 | Process Injection | Sysmon Event ID 8 remote-thread creation targeting LSASS; covered by the remote-thread Sigma rule. | Detected |
 | T1059 | Command and Scripting Interpreter | Parent technique of PowerShell execution investigated in CT-TH-002. | Parent mapping |
 | T1059.001 | Command and Scripting Interpreter: PowerShell | Encoded PowerShell Sigma rule; investigated in CT-TH-002 and CT-IR-002. | Detected |
+| T1036.005 | Masquerading: Match Legitimate Resource Name or Location | Public-directory network agent execution rule; detects a process executing from a public directory with network-related command-line arguments. | Detected |
 | T1105 | Ingress Tool Transfer | Download-related activity examined during CT-TH-002; not independently confirmed as malicious. | Investigated |
 | T1218.011 | System Binary Proxy Execution: Rundll32 | Rundll32 and comsvcs MiniDump behavior examined by an existing LSASS detection rule. The rule currently maps to T1003.001. | Observed - mapping review |
 | T1057 | Process Discovery | Relevant Windows discovery technique; no dedicated detection or completed investigation. | Coverage gap |
@@ -59,19 +60,20 @@ The matrix is based on:
 | windows_lsass_temp_directory_access.yml | T1003.001 | Detects suspicious LSASS access from temporary directories. |
 | windows_powershell_encoded_command.yml | T1059.001 | Detects encoded PowerShell command execution. |
 | windows_rundll32_comsvcs_lsass_dump.yml | T1003.001 | Detects Rundll32 comsvcs MiniDump activity associated with LSASS dumping. |
+| windows_suspicious_public_directory_network_agent.yml | T1036.005 | Detects suspicious network-agent execution from a public directory. |
 
 ## 5. Coverage Summary
 
 | Coverage Category | Technique Entries |
 |---|---:|
-| Directly detected by existing Sigma rules | 3 |
+| Directly detected by existing Sigma rules | 4 |
 | Parent technique mappings | 2 |
 | Investigated without independent attack confirmation | 1 |
 | Observed behavior requiring mapping review | 1 |
 | Coverage gaps | 15 |
-| Total technique entries | 22 |
+| Total technique entries | 23 |
 
-Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The three directly detected technique entries are T1003.001, T1055, and T1059.001. Multiple Sigma rules cover T1003.001.
+Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The four directly detected technique entries are T1003.001, T1055, T1059.001, and T1036.005. Multiple Sigma rules cover T1003.001.
 
 ## 6. Coverage Limitations
 
