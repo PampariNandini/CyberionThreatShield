@@ -42,9 +42,15 @@ The PowerShell log analysis script reported:
 A separate Sysmon Event ID 1 analysis reported:
 - Total process creation events: 417.
 - PowerShell-related process events: 100.
-- Encoded-command process events: 55.
+- Encoded-command process events in the earlier broad extraction: 55.
 
-These figures come from different analysis methods and log sources. They should not be treated as equivalent unique-event counts.
+A subsequent focused extraction inspected Sysmon Event ID 1 records for PowerShell images with `-EncodedCommand` or `-enc` in the command line. It identified 37 matching process-creation events:
+- Parent process `powershell.exe`: 19 events.
+- Parent process `cmd.exe`: 18 events.
+- User context: `ATTACKRANGE\\Administrator`.
+- Observed UTC time range: 2020-11-03 15:50:19 to 15:53:05.
+
+The focused extraction used an explicit command-line filter and XML `System/TimeCreated` timestamp attribute. Its 37-event result is distinct from the earlier 55-event broad extraction; the two counts should not be combined or treated as equivalent. Parent-process identity provides context, not proof of malicious or benign intent.
 
 ## 5. Encoded Command Investigation
 
