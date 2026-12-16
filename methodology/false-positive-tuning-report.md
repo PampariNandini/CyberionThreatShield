@@ -158,7 +158,7 @@ Dataset-based scripts provide custom field-matching checks. They do not establis
 | Rule 2 - Encoded PowerShell | Automation and lab activity observed | No exclusion justified | Assessed; unchanged |
 | Rule 3 - Rundll32 Comsvcs | One matching process event | No change justified | Assessed; unchanged |
 | Rule 4 - LSASS remote thread | 37 events from one temporary executable | No change justified | Assessed; unchanged |
-| Rule 5 - LSASS dump-file creation | Five events; Task Manager context reviewed | No exclusion justified | Assessed; unchanged |
+| Rule 5 - LSASS dump-file creation | Previously missed Dumpert dump file | Added known-tool dump-file selection; six matches retained | Tuned and validated; coverage improved |
 | Rule 6 - Temporary-directory LSASS access | 38 events, one source process and one access mask | No change justified | Assessed; unchanged |
 
 ## 7. Limitations
@@ -172,11 +172,9 @@ Dataset-based scripts provide custom field-matching checks. They do not establis
 
 ## 8. Conclusion
 
-The initial tuning assessment improved Rule 1 filename matching precision without losing its 11 intended dataset matches.
+The assessment produced two evidence-backed detection improvements. Rule 1's suffix-based matching retained all 11 intended dataset events while removing three overlapping filename matches. Rule 5 was expanded to detect dump files created by known credential-dumping tools, adding the previously missed Dumpert dump event while retaining all five existing matches.
 
-Rule 2 was investigated using decoded command content and parent-process context. Broad exclusions were rejected because they could reduce detection coverage.
-
-Rule 5 remains pending further investigation.
+Rule 5's change improves observed dataset coverage; it does not establish a reduction in production false-positive alerts. Rules 2, 3, 4 and 6 were investigated and retained unchanged because the available evidence did not justify safe exclusions or additional conditions.
 
 The project will continue to evaluate detection quality using evidence-based changes, reproducible tests and documented limitations.
 
@@ -186,12 +184,13 @@ The project will continue to evaluate detection quality using evidence-based cha
 
 - Rule: `windows_lsass_dump_file_creation.yml`
 - Detection: Sysmon Event ID 11 file creation
-- Selection: TargetFilename contains `lsass` and ends with `.dmp`
+- Original selection: TargetFilename contains `lsass` and ends with `.dmp`.
+- Updated selection: Retains the original LSASS-named dump condition and adds an alternative selection for `.dmp`, `.mdmp` and `.hdmp` files created by ProcDump, NotProcDump or Outflank-Dumpert executable names.
 - Validation: Sigma check completed with zero errors, condition errors, or issues.
 
 ### Dataset findings
 
-Five matching dump-file creation events were reviewed and correlated with Sysmon Event ID 1 process creation records.
+Six matching dump-file creation events were identified by the updated test and reviewed against the available Sysmon telemetry.
 
 | Creating process | Observed activity |
 |---|---|
@@ -199,6 +198,7 @@ Five matching dump-file creation events were reviewed and correlated with Sysmon
 | rundll32.exe | Created `lsass-comsvcs.dmp` using the Comsvcs MiniDump command |
 | procdump64.exe | Created `C:\Windows\Temp\lsass_dump.dmp` |
 | notprocdump64.exe | Created `C:\Windows\Temp\lsass_dump.dmp` |
+| Outflank-Dumpert.exe | Created `C:\Windows\Temp\dumpert.dmp`; additional match from the updated selection |
 | taskmgr.exe | Created `lsass (2).DMP` in a temporary directory |
 
 ### Task Manager event context
@@ -209,9 +209,9 @@ This context is consistent with a Task Manager-launched diagnostic action, but t
 
 ### Tuning decision
 
-The rule was retained without modification. Excluding Task Manager based only on its process name could suppress potentially relevant LSASS dump activity.
+The rule was improved by adding a known-tool file-creation selection. The updated test matched six events across 382 Sysmon Event ID 11 events, compared with five matches under the original filename-only selection. The additional match was `dumpert.dmp`, created by `Outflank-Dumpert.exe`.
 
-No measurable false-positive reduction is claimed for this rule.
+The Task Manager event remains included. Excluding Task Manager based only on its process name could suppress potentially relevant LSASS dump activity. This change demonstrates improved coverage in the inspected dataset, not a measured reduction in production false positives.
 
 ### Limitations
 
