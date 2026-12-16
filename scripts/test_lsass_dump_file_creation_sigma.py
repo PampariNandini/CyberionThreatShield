@@ -6,6 +6,16 @@ path = Path("datasets/raw/windows-sysmon/windows-sysmon.log")
 total_events = 0
 matches = []
 
+known_tools = (
+    "\\procdump.exe",
+    "\\procdump64.exe",
+    "\\notprocdump.exe",
+    "\\notprocdump64.exe",
+    "\\outflank-dumpert.exe",
+)
+
+dump_extensions = (".dmp", ".mdmp", ".hdmp")
+
 for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
     try:
         root = ET.fromstring(line)
@@ -23,16 +33,23 @@ for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
     }
 
     filename = data.get("TargetFilename", "").lower()
+    image = data.get("Image", "").lower()
 
-    if "lsass" in filename and filename.endswith(".dmp"):
+    lsass_dump = "lsass" in filename and filename.endswith(".dmp")
+    known_tool_dump = (
+        image.endswith(known_tools)
+        and filename.endswith(dump_extensions)
+    )
+
+    if lsass_dump or known_tool_dump:
         matches.append(data)
 
-print("===== RULE 5 DATASET TEST =====")
+print("===== UPDATED RULE 5 DATASET TEST =====")
 print("Total Sysmon Event ID 11 events:", total_events)
-print("LSASS dump-file matches:", len(matches))
+print("Updated rule matches:", len(matches))
 
 for item in matches:
-    print("\nFile:", item.get("TargetFilename"))
+    print("\\nFile:", item.get("TargetFilename"))
     print("Creating process:", item.get("Image"))
 
-print("\nTest completed.")
+print("\\nTest completed.")

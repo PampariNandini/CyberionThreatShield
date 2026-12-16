@@ -1,7 +1,7 @@
 title: LSASS Memory Dump File Creation
 id: 6f2a9c81-4d73-4b15-ae62-9c8d1f5b7034
 status: experimental
-description: Detects creation of files with LSASS-related names and dump file extensions.
+description: Detects LSASS-named dump files or dump files created by known credential-dumping tools.
 references:
     - https://attack.mitre.org/techniques/T1003/001/
 author: Cyberion ThreatShield
@@ -13,10 +13,21 @@ logsource:
     category: file_event
     service: sysmon
 detection:
-    selection:
+    selection_lsass_dump:
         TargetFilename|contains: 'lsass'
         TargetFilename|endswith: '.dmp'
-    condition: selection
+    selection_dumping_tool:
+        Image|endswith:
+            - '\procdump.exe'
+            - '\procdump64.exe'
+            - '\notprocdump.exe'
+            - '\notprocdump64.exe'
+            - '\Outflank-Dumpert.exe'
+        TargetFilename|endswith:
+            - '.dmp'
+            - '.mdmp'
+            - '.hdmp'
+    condition: selection_lsass_dump or selection_dumping_tool
 falsepositives:
     - Authorized memory diagnostics
     - Approved security testing
