@@ -1,0 +1,23 @@
+title: PowerShell Modifying Sysmon Operational Log Configuration
+id: 8f42d6a1-7c35-4b91-9d20-5e6a3f1c8208
+status: experimental
+description: Detects PowerShell modifying registry settings for the Sysmon Operational event-log channel, which may indicate an attempt to impair or alter security monitoring.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+author: Cyberion ThreatShield
+date: 2026/12/17
+tags:
+logsource:
+    product: windows
+    category: registry_set
+    service: sysmon
+detection:
+    selection_image:
+        Image|endswith: '\powershell.exe'
+    selection_target:
+        TargetObject|contains: '\WINEVT\Channels\Microsoft-Windows-Sysmon/Operational\'
+    condition: selection_image and selection_target
+falsepositives:
+    - Authorized PowerShell-based Sysmon configuration or maintenance
+    - Endpoint management and security policy deployment
+level: high

@@ -15,7 +15,7 @@ A technique listed in this matrix is not automatically evidence of an attack.
 ## 2. Project Evidence
 
 The matrix is based on:
-- Seven existing Sigma detection rules.
+- Eight existing Sigma detection rules.
 - Threat Hunt 1: LSASS Access Investigation (CT-TH-001).
 - Threat Hunt 2: PowerShell Execution Investigation (CT-TH-002).
 - Incident Case 1: LSASS Credential Access Investigation (CT-IR-001).
@@ -40,7 +40,7 @@ The matrix is based on:
 | T1033 | System Owner/User Discovery | Relevant user and account discovery technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1083 | File and Directory Discovery | Relevant file-system discovery technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1112 | Modify Registry | Registry activity was reviewed, but no dedicated detection for adversarial registry modification has been completed. | Coverage gap |
-| T1562.001 | Impair Defenses: Disable or Modify Tools | Relevant defense-evasion technique; no dedicated detection or confirmed investigation. | Coverage gap |
+| T1562.001 | Impair Defenses: Disable or Modify Tools | Rule 8 detects PowerShell changes to the Sysmon Operational channel registry configuration; two matching Event ID 13 records were found. Malicious intent is not established. | Detected |
 | T1070.001 | Indicator Removal: Clear Windows Event Logs | Relevant log-clearing technique; no dedicated detection or confirmed investigation. | Coverage gap |
 | T1053.005 | Scheduled Task/Job: Scheduled Task | Relevant Windows persistence technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Relevant Windows persistence technique; no dedicated detection or completed investigation. | Coverage gap |
@@ -61,16 +61,17 @@ The matrix is based on:
 | windows_powershell_encoded_command.yml | T1059.001 | Detects encoded PowerShell command execution. |
 | windows_rundll32_comsvcs_lsass_dump.yml | T1003.001 | Detects Rundll32 comsvcs MiniDump activity associated with LSASS dumping. |
 | windows_suspicious_public_directory_network_agent.yml | T1036.005 | Detects suspicious network-agent execution from a public directory. |
+| windows_powershell_sysmon_configuration_tampering.yml | T1562.001 (analyst mapping; CLI tag validation unavailable) | Detects PowerShell modifications to Sysmon Operational channel registry configuration. |
 
 ## 5. Coverage Summary
 
 | Coverage Category | Technique Entries |
 |---|---:|
-| Directly detected by existing Sigma rules | 4 |
+| Directly detected by existing Sigma rules | 5 |
 | Parent technique mappings | 2 |
 | Investigated without independent attack confirmation | 1 |
 | Observed behavior requiring mapping review | 1 |
-| Coverage gaps | 15 |
+| Coverage gaps | 14 |
 | Total technique entries | 23 |
 
 Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The four directly detected technique entries are T1003.001, T1055, T1059.001, and T1036.005. Multiple Sigma rules cover T1003.001.
