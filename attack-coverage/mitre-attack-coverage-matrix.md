@@ -74,7 +74,7 @@ The matrix is based on:
 | Coverage gaps | 14 |
 | Total technique entries | 23 |
 
-Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The four directly detected technique entries are T1003.001, T1055, T1059.001, and T1036.005. Multiple Sigma rules cover T1003.001.
+Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The five directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, and T1562.001. Multiple Sigma rules cover T1003.001.
 
 ## 6. Coverage Limitations
 
