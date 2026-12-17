@@ -114,3 +114,13 @@ Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The 
 - Relationship: Provides network-event coverage complementary to Rule 7's process-creation detection.
 - ATT&CK mapping: No additional technique claimed. The connection alone does not establish malicious intent or a specific ATT&CK technique.
 - Limitation: The destination IP and port are specific to this controlled lab and must be tuned for other environments.
+
+## Rule 11 — Supplemental executable-staging telemetry
+
+- Rule: `windows_powershell_public_executable_staging.yml`
+- Source: Sysmon Event ID 11 (file creation).
+- Detection: PowerShell creates an `.exe` file under `C:\Users\Public`.
+- Dataset result: 2 matches — `splunkd.exe` and `sandcat.exe`.
+- Relationship: Adds file-staging visibility before or independently of process execution detections such as Rule 7.
+- ATT&CK mapping: No additional technique claimed; file creation alone is insufficient to establish a specific technique.
+- Limitation: Both matches come from the same controlled lab activity. Authorized software deployment and testing may produce similar events.

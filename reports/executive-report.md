@@ -140,8 +140,8 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 
 | Deliverable | Current Status |
 |---|---|
-| Sigma detection rules | 7 of 15 completed |
-| MITRE ATT&CK matrix | 23 technique entries documented |
+| Sigma detection rules | 11 of 15 completed |
+| MITRE ATT&CK matrix | 24 technique entries documented |
 | Threat hunts | 2 of 2 completed |
 | Incident case reports | 2 of 2 completed |
 | Incident response playbooks | 3 of 3 completed |
@@ -150,7 +150,7 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 | Data dictionary | Completed |
 | Tuning assessment report | Completed; further FP-reduction work required |
 | Executive report | Completed |
-| Presentation | Pending |
+| Presentation | Completed; 15-slide deck |
 
 ## 11. Recommended Next Steps
 
@@ -171,3 +171,8 @@ The completed work provides a foundation for further detection development. The 
 ## Rule 10 implementation update
 
 A tenth Sigma detection was added for a network connection from `C:\\Users\\Public\\splunkd.exe` to the lab endpoint `10.0.1.12:7010`. Its dataset test matched one Sysmon Event ID 3 record among 31 network events. This provides supplemental network telemetry alongside Rule 7; it is not independent proof of compromise. The endpoint and port are lab-specific, and no additional ATT&CK technique is claimed.
+
+
+## Rule 11 implementation update
+
+An eleventh Sigma detection was added for PowerShell creating executable files in the Windows Public directory. The dataset test identified two Sysmon Event ID 11 records: `splunkd.exe` and `sandcat.exe`. The observed `sandcat.exe` event has no matching process-creation event in this dataset. The rule therefore detects executable staging, not confirmed execution. Both matches belong to controlled lab activity; neither independently proves compromise. No additional ATT&CK technique is claimed.

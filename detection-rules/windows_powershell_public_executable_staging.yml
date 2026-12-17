@@ -1,0 +1,21 @@
+title: PowerShell Executable Staging in Public Directory
+id: 8d6f2c10-9b43-4e72-a1c5-6f4d0b10a011
+status: experimental
+description: Detects PowerShell creating executable files in the Windows Public user directory. This behavior may indicate executable staging and requires contextual investigation; file creation alone does not establish execution or compromise.
+author: Cyberion ThreatShield
+date: 2026/12/17
+logsource:
+    product: windows
+    category: file_event
+    service: sysmon
+detection:
+    selection:
+        EventID: 11
+        Image|endswith: '\\powershell.exe'
+        TargetFilename|startswith: 'C:\Users\Public\'
+        TargetFilename|endswith: '.exe'
+    condition: selection
+falsepositives:
+    - Authorized administrative scripts staging executable files in the Public directory.
+    - Approved software deployment or security testing activity.
+level: medium
