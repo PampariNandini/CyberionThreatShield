@@ -1,0 +1,27 @@
+title: Suspicious Windows Service ImagePath in Temporary Directory
+id: 9c71e2a4-5b83-4d16-a902-7e3f8b6c1045
+status: experimental
+description: Detects service ImagePath registry values configured to execute binaries from a user-writable temporary directory.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: Cyberion ThreatShield
+date: 2026/12/17
+logsource:
+    product: windows
+    category: registry_set
+    service: sysmon
+detection:
+    selection_process:
+        Image|endswith: '\services.exe'
+    selection_registry:
+        TargetObject|contains: '\Services\'
+        TargetObject|endswith: '\ImagePath'
+    selection_temp:
+        Details|contains:
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+    condition: selection_process and selection_registry and selection_temp
+falsepositives:
+    - Authorized software installation and service deployment
+    - Legitimate temporary service execution during maintenance
+level: high

@@ -4,7 +4,7 @@
 
 Cyberion ThreatShield is a detection engineering and threat hunting project focused on Windows security telemetry. The project analyzes Sysmon, Windows Security, and PowerShell Operational logs to identify suspicious behavior, develop Sigma detection rules, investigate security events, and document SOC response procedures.
 
-The current implementation includes eight Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
+The current implementation includes nine Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
 
 The analysis uses controlled security-testing data from Splunk Attack Data, including Atomic Red Team activity associated with LSASS credential access. Findings are treated as laboratory observations rather than confirmed real-world compromises.
 
@@ -35,7 +35,7 @@ Sigma CLI was used to validate rule syntax and metadata. Custom Python scripts w
 
 ## 4. Detection Engineering Results
 
-Eight Sigma rules have been developed and tested against relevant available telemetry.
+Nine Sigma rules have been developed and tested against relevant available telemetry.
 
 | Detection Rule | Primary Detection Objective |
 |---|---|
@@ -47,7 +47,7 @@ Eight Sigma rules have been developed and tested against relevant available tele
 | windows_lsass_temp_directory_access.yml | LSASS access from temporary-directory executables |
 | windows_suspicious_public_directory_network_agent.yml | Suspicious network-agent execution from a public directory |
 
-All eight rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
+All nine rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
 
 The rules are research and validation artifacts; they have not been deployed in a production SIEM.
 
@@ -154,7 +154,7 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 
 ## 11. Recommended Next Steps
 
-1. Develop and validate at least seven additional Sigma rules to reach the 15-rule target.
+1. Develop and validate at least six additional Sigma rules to reach the 15-rule target.
 2. Identify evidence-supported opportunities to tune at least three rules for false-positive reduction.
 3. Expand ATT&CK coverage with additional telemetry-backed detections.
 4. Complete the executive presentation.
