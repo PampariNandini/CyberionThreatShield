@@ -103,3 +103,14 @@ Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The 
 - Project detection rules: ../detection-rules/
 - Project threat hunts: ../threat-hunts/
 - Project incident cases: ../incident-cases/
+
+
+## Rule 10 — Supplemental network telemetry
+
+- Rule: `windows_public_directory_unusual_network_connection.yml`
+- Source: Sysmon Event ID 3 (network connection).
+- Observed match: `C:\\Users\\Public\\splunkd.exe` connecting to `10.0.1.12:7010`.
+- Dataset result: 1 match among 31 network events.
+- Relationship: Provides network-event coverage complementary to Rule 7's process-creation detection.
+- ATT&CK mapping: No additional technique claimed. The connection alone does not establish malicious intent or a specific ATT&CK technique.
+- Limitation: The destination IP and port are specific to this controlled lab and must be tuned for other environments.

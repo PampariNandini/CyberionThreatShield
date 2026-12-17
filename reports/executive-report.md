@@ -166,3 +166,8 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 Cyberion ThreatShield has established a documented detection engineering and threat hunting workflow using Windows security telemetry. The project demonstrates practical work in Sigma rule development, ATT&CK mapping, event analysis, investigation reporting, IOC research, and manual incident response planning.
 
 The completed work provides a foundation for further detection development. The remaining priorities are to reach the required number of Sigma rules, complete evidence-based false-positive tuning, and prepare the final presentation.
+
+
+## Rule 10 implementation update
+
+A tenth Sigma detection was added for a network connection from `C:\\Users\\Public\\splunkd.exe` to the lab endpoint `10.0.1.12:7010`. Its dataset test matched one Sysmon Event ID 3 record among 31 network events. This provides supplemental network telemetry alongside Rule 7; it is not independent proof of compromise. The endpoint and port are lab-specific, and no additional ATT&CK technique is claimed.

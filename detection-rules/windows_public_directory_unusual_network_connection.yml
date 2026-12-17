@@ -1,0 +1,20 @@
+title: Windows Public Directory Splunk-Named Process Network Connection
+id: 8d6f2c10-9b43-4e72-a1c5-6f4d0b10a010
+status: experimental
+description: Detects a network connection from splunkd.exe running in the Public directory to the specific internal endpoint and port observed during the controlled Caldera lab activity. This is an environment-specific indicator and requires local tuning before production use.
+author: Cyberion ThreatShield
+date: 2026/12/17
+logsource:
+    category: network_connection
+    product: windows
+    service: sysmon
+detection:
+    selection:
+        Image|endswith: '\\splunkd.exe'
+        DestinationIp: '10.0.1.12'
+        DestinationPort: '7010'
+        Initiated: 'true'
+    condition: selection
+falsepositives:
+    - Authorized internal security agents or lab monitoring agents using this endpoint and port.
+level: medium
