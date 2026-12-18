@@ -4,7 +4,7 @@
 
 Cyberion ThreatShield is a detection engineering and threat hunting project focused on Windows security telemetry. The project analyzes Sysmon, Windows Security, and PowerShell Operational logs to identify suspicious behavior, develop Sigma detection rules, investigate security events, and document SOC response procedures.
 
-The current implementation includes nine Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
+The current implementation includes fourteen Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
 
 The analysis uses controlled security-testing data from Splunk Attack Data, including Atomic Red Team activity associated with LSASS credential access. Findings are treated as laboratory observations rather than confirmed real-world compromises.
 
@@ -35,7 +35,7 @@ Sigma CLI was used to validate rule syntax and metadata. Custom Python scripts w
 
 ## 4. Detection Engineering Results
 
-Nine Sigma rules have been developed and tested against relevant available telemetry.
+Fourteen Sigma rules have been developed and tested against relevant available telemetry.
 
 | Detection Rule | Primary Detection Objective |
 |---|---|
@@ -45,11 +45,20 @@ Nine Sigma rules have been developed and tested against relevant available telem
 | windows_lsass_remote_thread_creation.yml | Remote-thread creation targeting LSASS |
 | windows_lsass_dump_file_creation.yml | LSASS-named dumps and dumps created by known dumping tools |
 | windows_lsass_temp_directory_access.yml | LSASS access from temporary-directory executables |
+
+| windows_suspicious_public_directory_network_agent.yml | Suspicious network-agent execution from a public directory |
+| windows_powershell_sysmon_configuration_tampering.yml | PowerShell modification of Sysmon configuration |
+| windows_suspicious_service_imagepath.yml | Suspicious service ImagePath configuration |
+| windows_public_directory_unusual_network_connection.yml | Network connection from a Public-directory executable |
+| windows_powershell_public_executable_staging.yml | PowerShell staging executables in the Public directory |
+| windows_suspicious_scheduled_task_creation.yml | Suspicious scheduled-task creation |
+| windows_service_temporary_executable_execution.yml | Service execution of a temporary-directory executable |
+| windows_powershell_credential_access_tool_download.yml | PowerShell downloads of known credential-access utilities |
 | windows_suspicious_public_directory_network_agent.yml | Suspicious network-agent execution from a public directory |
 
-All nine rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
+All fourteen rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
 
-The rules are research and validation artifacts; they have not been deployed in a production SIEM.
+Rule 14 identified four PowerShell download events involving WCE, ProcDump, Dumpert, and Mimikatz in controlled Atomic Red Team activity. This is evidence of tool acquisition, not proof of execution or credential compromise. The rules are research and validation artifacts; they have not been deployed in a production SIEM.
 
 ## 5. Threat Hunting and Incident Investigation
 
@@ -84,16 +93,16 @@ Both reports include evidence, timelines, detection mapping, investigation concl
 
 ## 6. MITRE ATT&CK Coverage
 
-The current coverage matrix contains 23 technique entries:
+The current coverage matrix contains 24 technique entries:
 
 | Coverage Category | Entries |
 |---|---:|
-| Directly detected | 4 |
+| Directly detected | 8 |
 | Parent technique mappings | 2 |
-| Investigated without independent attack confirmation | 1 |
+| Investigated without independent attack confirmation | 0 |
 | Observed behavior requiring mapping review | 1 |
-| Coverage gaps | 15 |
-| Total | 23 |
+| Coverage gaps | 13 |
+| Total | 24 |
 
 Directly detected techniques:
 - T1003.001 - OS Credential Dumping: LSASS Memory

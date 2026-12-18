@@ -15,7 +15,7 @@ A technique listed in this matrix is not automatically evidence of an attack.
 ## 2. Project Evidence
 
 The matrix is based on:
-- Twelve Sigma detection rules, including supplemental telemetry rules.
+- Fourteen Sigma detection rules, including supplemental telemetry rules.
 - Threat Hunt 1: LSASS Access Investigation (CT-TH-001).
 - Threat Hunt 2: PowerShell Execution Investigation (CT-TH-002).
 - Incident Case 1: LSASS Credential Access Investigation (CT-IR-001).
@@ -32,7 +32,7 @@ The matrix is based on:
 | T1059 | Command and Scripting Interpreter | Parent technique of PowerShell execution investigated in CT-TH-002. | Parent mapping |
 | T1059.001 | Command and Scripting Interpreter: PowerShell | Encoded PowerShell Sigma rule; investigated in CT-TH-002 and CT-IR-002. | Detected |
 | T1036.005 | Masquerading: Match Legitimate Resource Name or Location | Public-directory network agent execution rule; detects a process executing from a public directory with network-related command-line arguments. | Detected |
-| T1105 | Ingress Tool Transfer | Download-related activity examined during CT-TH-002; not independently confirmed as malicious. | Investigated |
+| T1105 | Ingress Tool Transfer | Rule 14 detects PowerShell downloads of known credential-access utilities; four matching controlled-lab events were identified. | Detected |
 | T1218.011 | System Binary Proxy Execution: Rundll32 | Rundll32 and comsvcs MiniDump behavior examined by an existing LSASS detection rule. The rule currently maps to T1003.001. | Observed - mapping review |
 | T1057 | Process Discovery | Relevant Windows discovery technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1082 | System Information Discovery | Relevant Windows discovery technique; no dedicated detection or completed investigation. | Coverage gap |
@@ -66,14 +66,15 @@ The matrix is based on:
 | windows_suspicious_service_imagepath.yml | T1543.003 (analyst mapping) | Detects service ImagePath values pointing to temporary directories. |
 | windows_service_temporary_executable_execution.yml | T1543.003 (analyst mapping) | Detects services.exe launching executables from temporary directories; complements Rule 9 registry ImagePath detection. |
 | windows_suspicious_scheduled_task_creation.yml | T1053.005 | Detects suspicious scheduled-task creation commands referencing Public-directory files or an alternate data stream. |
+| windows_powershell_credential_access_tool_download.yml | T1105 | Detects PowerShell downloads of known credential-access utilities. |
 
 ## 5. Coverage Summary
 
 | Coverage Category | Technique Entries |
 |---|---:|
-| Directly detected by existing Sigma rules | 7 |
+| Directly detected by existing Sigma rules | 8 |
 | Parent technique mappings | 2 |
-| Investigated without independent attack confirmation | 1 |
+| Investigated without independent attack confirmation | 0 |
 | Observed behavior requiring mapping review | 1 |
 | Coverage gaps | 13 |
 | Total technique entries | 24 |
