@@ -163,7 +163,7 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 
 ## 11. Recommended Next Steps
 
-1. Develop and validate at least three additional Sigma rules to reach the 15-rule target.
+1. Complete evidence-based false-positive tuning for at least three rules.
 2. Identify evidence-supported opportunities to tune at least three rules for false-positive reduction.
 3. Expand ATT&CK coverage with additional telemetry-backed detections.
 4. Update the executive presentation to include Rules 12–15.
@@ -174,7 +174,7 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 
 Cyberion ThreatShield has established a documented detection engineering and threat hunting workflow using Windows security telemetry. The project demonstrates practical work in Sigma rule development, ATT&CK mapping, event analysis, investigation reporting, IOC research, and manual incident response planning.
 
-The completed work provides a foundation for further detection development. The remaining priorities are to reach the required number of Sigma rules, complete evidence-based false-positive tuning, and prepare the final presentation.
+The completed work provides a foundation for further detection development. The 15-rule target has been reached. Remaining priorities are evidence-based false-positive tuning of at least three rules, broader validation with benign and adversarial telemetry, and final submission review.
 
 
 ## Rule 10 implementation update
