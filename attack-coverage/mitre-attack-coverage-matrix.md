@@ -64,6 +64,7 @@ The matrix is based on:
 | windows_suspicious_public_directory_network_agent.yml | T1036.005 | Detects suspicious network-agent execution from a public directory. |
 | windows_powershell_sysmon_configuration_tampering.yml | T1562.001 (analyst mapping; CLI tag validation unavailable) | Detects PowerShell modifications to Sysmon Operational channel registry configuration. |
 | windows_suspicious_service_imagepath.yml | T1543.003 (analyst mapping) | Detects service ImagePath values pointing to temporary directories. |
+| windows_service_temporary_executable_execution.yml | T1543.003 (analyst mapping) | Detects services.exe launching executables from temporary directories; complements Rule 9 registry ImagePath detection. |
 | windows_suspicious_scheduled_task_creation.yml | T1053.005 | Detects suspicious scheduled-task creation commands referencing Public-directory files or an alternate data stream. |
 
 ## 5. Coverage Summary

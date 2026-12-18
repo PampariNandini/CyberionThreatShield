@@ -1,0 +1,23 @@
+title: Windows Service Executing Temporary Directory Executable
+id: 7e21c9a4-83d6-4b10-a5f2-91c7e8d30264
+status: experimental
+description: Detects services.exe launching executables from user-writable temporary directories, which may indicate suspicious service execution.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: Cyberion ThreatShield
+date: 2026/12/18
+logsource:
+    product: windows
+    category: process_creation
+    service: sysmon
+detection:
+    selection:
+        ParentImage|endswith: '\services.exe'
+        Image|contains:
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+    condition: selection
+falsepositives:
+    - Authorized software installation and temporary service execution
+    - Legitimate software maintenance activities
+level: high
