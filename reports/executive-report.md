@@ -4,7 +4,7 @@
 
 Cyberion ThreatShield is a detection engineering and threat hunting project focused on Windows security telemetry. The project analyzes Sysmon, Windows Security, and PowerShell Operational logs to identify suspicious behavior, develop Sigma detection rules, investigate security events, and document SOC response procedures.
 
-The current implementation includes fourteen Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
+The current implementation includes fifteen Sigma detection rules, two hypothesis-driven threat hunts, two incident investigation reports, three incident response playbooks, an IOC research report, a data dictionary, and a MITRE ATT&CK coverage matrix.
 
 The analysis uses controlled security-testing data from Splunk Attack Data, including Atomic Red Team activity associated with LSASS credential access. Findings are treated as laboratory observations rather than confirmed real-world compromises.
 
@@ -35,7 +35,7 @@ Sigma CLI was used to validate rule syntax and metadata. Custom Python scripts w
 
 ## 4. Detection Engineering Results
 
-Fourteen Sigma rules have been developed and tested against relevant available telemetry.
+Fifteen Sigma rules have been developed and tested against relevant available telemetry.
 
 | Detection Rule | Primary Detection Objective |
 |---|---|
@@ -56,7 +56,7 @@ Fourteen Sigma rules have been developed and tested against relevant available t
 | windows_powershell_credential_access_tool_download.yml | PowerShell downloads of known credential-access utilities |
 | windows_suspicious_public_directory_network_agent.yml | Suspicious network-agent execution from a public directory |
 
-All fourteen rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
+All fifteen rules passed the documented Sigma syntax checks. Dataset-based test scripts identified relevant matching events for the rules.
 
 Rule 14 identified four PowerShell download events involving WCE, ProcDump, Dumpert, and Mimikatz in controlled Atomic Red Team activity. This is evidence of tool acquisition, not proof of execution or credential compromise. The rules are research and validation artifacts; they have not been deployed in a production SIEM.
 
@@ -149,7 +149,7 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 
 | Deliverable | Current Status |
 |---|---|
-| Sigma detection rules | 12 of 15 completed |
+| Sigma detection rules | 15 of 15 completed |
 | MITRE ATT&CK matrix | 24 technique entries documented; 7 directly detected |
 | Threat hunts | 2 of 2 completed |
 | Incident case reports | 2 of 2 completed |
@@ -190,3 +190,8 @@ An eleventh Sigma detection was added for PowerShell creating executable files i
 ## Rule 12 implementation update
 
 A twelfth Sigma detection was added for suspicious Windows scheduled-task creation. The dataset test identified two Sysmon Event ID 1 records: `SoundIentifier` and `Disk Diag`. Sigma validation completed with zero errors, condition errors, or issues. The rule maps to ATT&CK T1053.005. The observed records establish task creation only; they do not prove that the scheduled actions executed or that the host was compromised.
+
+
+## Rule 15 — Windows Security audit log clearing
+
+A fifteenth Sigma rule was added for Windows Security Event ID 1102, mapped to ATT&CK T1070.001. Its test identified one matching event from the external EVTX-ATTACK-SAMPLES dataset: account `EXAMPLE\\user01` on `PC01.example.corp`. The external raw dataset is not redistributed in this repository. The test expects a local clone at `/tmp/EVTX-ATTACK-SAMPLES/evtx_data.csv`. Event 1102 establishes that the Security audit log was cleared; it does not independently establish malicious intent. Authorized administrative activity is a potential false positive.

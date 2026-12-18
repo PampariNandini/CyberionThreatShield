@@ -15,7 +15,7 @@ A technique listed in this matrix is not automatically evidence of an attack.
 ## 2. Project Evidence
 
 The matrix is based on:
-- Fourteen Sigma detection rules, including supplemental telemetry rules.
+- Fifteen Sigma detection rules, including supplemental telemetry rules.
 - Threat Hunt 1: LSASS Access Investigation (CT-TH-001).
 - Threat Hunt 2: PowerShell Execution Investigation (CT-TH-002).
 - Incident Case 1: LSASS Credential Access Investigation (CT-IR-001).
@@ -42,7 +42,7 @@ The matrix is based on:
 | T1112 | Modify Registry | Registry activity was reviewed, but no dedicated detection for adversarial registry modification has been completed. | Coverage gap |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Rule 8 detects PowerShell changes to the Sysmon Operational channel registry configuration; two matching Event ID 13 records were found. Malicious intent is not established. | Detected |
 | T1543.003 | Create or Modify System Process: Windows Service | Rule 9 detects a service ImagePath configured to execute from a temporary directory; one matching Event ID 13 record was found. Controlled lab activity. | Detected |
-| T1070.001 | Indicator Removal: Clear Windows Event Logs | Relevant log-clearing technique; no dedicated detection or confirmed investigation. | Coverage gap |
+| T1070.001 | Indicator Removal: Clear Windows Event Logs | Rule 15 detects Windows Security Event ID 1102; one matching event was verified in an external test dataset. | Detected |
 | T1053.005 | Scheduled Task/Job: Scheduled Task | Rule 12 detects suspicious schtasks.exe creation commands referencing files in the Windows Public directory or an alternate data stream; two matching Sysmon Event ID 1 records were found. | Detected |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Relevant Windows persistence technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1047 | Windows Management Instrumentation | Relevant Windows execution technique; no dedicated detection or completed investigation. | Coverage gap |
@@ -67,19 +67,20 @@ The matrix is based on:
 | windows_service_temporary_executable_execution.yml | T1543.003 (analyst mapping) | Detects services.exe launching executables from temporary directories; complements Rule 9 registry ImagePath detection. |
 | windows_suspicious_scheduled_task_creation.yml | T1053.005 | Detects suspicious scheduled-task creation commands referencing Public-directory files or an alternate data stream. |
 | windows_powershell_credential_access_tool_download.yml | T1105 | Detects PowerShell downloads of known credential-access utilities. |
+| windows_security_log_cleared.yml | T1070.001 | Detects Windows Security Event ID 1102 indicating that the Security audit log was cleared. |
 
 ## 5. Coverage Summary
 
 | Coverage Category | Technique Entries |
 |---|---:|
-| Directly detected by existing Sigma rules | 8 |
+| Directly detected by existing Sigma rules | 9 |
 | Parent technique mappings | 2 |
 | Investigated without independent attack confirmation | 0 |
 | Observed behavior requiring mapping review | 1 |
-| Coverage gaps | 13 |
+| Coverage gaps | 12 |
 | Total technique entries | 24 |
 
-Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The seven directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1562.001, T1543.003, and T1053.005. Multiple Sigma rules cover T1003.001.
+Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The nine directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1562.001, T1543.003, T1053.005, and T1070.001. Multiple Sigma rules cover T1003.001.
 
 ## 6. Coverage Limitations
 
@@ -137,3 +138,13 @@ Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The 
 - Dataset result: 2 matching events — `SoundIentifier` and `Disk Diag`.
 - ATT&CK mapping: T1053.005 — Scheduled Task.
 - Limitation: The events establish scheduled-task creation, not successful execution of the task actions or confirmed compromise. The matching indicators come from the controlled dataset and require tuning before broader deployment.
+
+
+## Rule 15 — Windows Security audit log clearing
+
+- Rule: `windows_security_log_cleared.yml`
+- Source: Windows Security Event ID 1102, provider `Microsoft-Windows-Eventlog`.
+- Dataset test: one matching event from `DE_1102_security_log_cleared.evtx`; account `EXAMPLE\\user01` on `PC01.example.corp`.
+- ATT&CK mapping: T1070.001 — Clear Windows Event Logs.
+- Limitation: Event 1102 confirms that the Security audit log was cleared, not that the action was malicious. Validate the account, authorization, and surrounding activity.
+- Test data provenance: `https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES`. The repository did not contain a LICENSE file when inspected. The raw dataset is not included in this project; the test reads a locally cloned CSV at `/tmp/EVTX-ATTACK-SAMPLES/evtx_data.csv`.

@@ -1,0 +1,23 @@
+title: Windows Security Audit Log Cleared
+id: 7e15a2c1-9d4b-4c6e-8f31-1102a1070015
+status: experimental
+description: Detects the Windows Security audit log being cleared. Investigate the initiating account and surrounding activity because authorized administrators may also clear logs.
+references:
+    - https://attack.mitre.org/techniques/T1070/001/
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102
+author: Cyberion ThreatShield
+date: 2026/12/18
+tags:
+    - attack.defense_evasion
+    - attack.t1070.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 1102
+    condition: selection
+falsepositives:
+    - Authorized security log maintenance by administrators
+    - Approved system administration or audit configuration activity
+level: high
