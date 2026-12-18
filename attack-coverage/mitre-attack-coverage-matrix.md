@@ -67,7 +67,7 @@ The matrix is based on:
 | windows_service_temporary_executable_execution.yml | T1543.003 (analyst mapping) | Detects services.exe launching executables from temporary directories; complements Rule 9 registry ImagePath detection. |
 | windows_suspicious_scheduled_task_creation.yml | T1053.005 | Detects suspicious scheduled-task creation commands referencing Public-directory files or an alternate data stream. |
 | windows_powershell_credential_access_tool_download.yml | T1105 | Detects PowerShell downloads of known credential-access utilities. |
-| windows_security_log_cleared.yml | T1070.001 | Detects Windows Security Event ID 1102 indicating that the Security audit log was cleared. |
+| windows_security_log_cleared.yml | T1070.001 (analyst mapping; CLI tag validation unavailable) | Detects Windows Security Event ID 1102 indicating that the Security audit log was cleared. |
 
 ## 5. Coverage Summary
 
