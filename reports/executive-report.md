@@ -134,14 +134,14 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 - Custom Python matching scripts are not equivalent to full SIEM rule execution.
 - Production alert volume, precision, recall, and false-positive rates have not been measured.
 - No live AWS integration, production SIEM deployment, or automated response execution is included.
-- Fifteen ATT&CK technique entries remain coverage gaps in the current matrix.
+- Thirteen ATT&CK technique entries remain coverage gaps in the current matrix.
 
 ## 10. Current Project Status
 
 | Deliverable | Current Status |
 |---|---|
-| Sigma detection rules | 11 of 15 completed |
-| MITRE ATT&CK matrix | 24 technique entries documented |
+| Sigma detection rules | 12 of 15 completed |
+| MITRE ATT&CK matrix | 24 technique entries documented; 7 directly detected |
 | Threat hunts | 2 of 2 completed |
 | Incident case reports | 2 of 2 completed |
 | Incident response playbooks | 3 of 3 completed |
@@ -150,14 +150,14 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 | Data dictionary | Completed |
 | Tuning assessment report | Completed; further FP-reduction work required |
 | Executive report | Completed |
-| Presentation | Completed; 15-slide deck |
+| Presentation | 15-slide deck; Rule 12 update pending |
 
 ## 11. Recommended Next Steps
 
-1. Develop and validate at least six additional Sigma rules to reach the 15-rule target.
+1. Develop and validate at least three additional Sigma rules to reach the 15-rule target.
 2. Identify evidence-supported opportunities to tune at least three rules for false-positive reduction.
 3. Expand ATT&CK coverage with additional telemetry-backed detections.
-4. Complete the executive presentation.
+4. Update the executive presentation to include Rules 12–15.
 5. Review project documentation and repository organization.
 6. Where possible, validate detections against additional representative datasets and a suitable SIEM backend.
 
@@ -176,3 +176,8 @@ A tenth Sigma detection was added for a network connection from `C:\\Users\\Publ
 ## Rule 11 implementation update
 
 An eleventh Sigma detection was added for PowerShell creating executable files in the Windows Public directory. The dataset test identified two Sysmon Event ID 11 records: `splunkd.exe` and `sandcat.exe`. The observed `sandcat.exe` event has no matching process-creation event in this dataset. The rule therefore detects executable staging, not confirmed execution. Both matches belong to controlled lab activity; neither independently proves compromise. No additional ATT&CK technique is claimed.
+
+
+## Rule 12 implementation update
+
+A twelfth Sigma detection was added for suspicious Windows scheduled-task creation. The dataset test identified two Sysmon Event ID 1 records: `SoundIentifier` and `Disk Diag`. Sigma validation completed with zero errors, condition errors, or issues. The rule maps to ATT&CK T1053.005. The observed records establish task creation only; they do not prove that the scheduled actions executed or that the host was compromised.

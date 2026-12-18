@@ -15,7 +15,7 @@ A technique listed in this matrix is not automatically evidence of an attack.
 ## 2. Project Evidence
 
 The matrix is based on:
-- Nine existing Sigma detection rules.
+- Twelve Sigma detection rules, including supplemental telemetry rules.
 - Threat Hunt 1: LSASS Access Investigation (CT-TH-001).
 - Threat Hunt 2: PowerShell Execution Investigation (CT-TH-002).
 - Incident Case 1: LSASS Credential Access Investigation (CT-IR-001).
@@ -43,7 +43,7 @@ The matrix is based on:
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Rule 8 detects PowerShell changes to the Sysmon Operational channel registry configuration; two matching Event ID 13 records were found. Malicious intent is not established. | Detected |
 | T1543.003 | Create or Modify System Process: Windows Service | Rule 9 detects a service ImagePath configured to execute from a temporary directory; one matching Event ID 13 record was found. Controlled lab activity. | Detected |
 | T1070.001 | Indicator Removal: Clear Windows Event Logs | Relevant log-clearing technique; no dedicated detection or confirmed investigation. | Coverage gap |
-| T1053.005 | Scheduled Task/Job: Scheduled Task | Relevant Windows persistence technique; no dedicated detection or completed investigation. | Coverage gap |
+| T1053.005 | Scheduled Task/Job: Scheduled Task | Rule 12 detects suspicious schtasks.exe creation commands referencing files in the Windows Public directory or an alternate data stream; two matching Sysmon Event ID 1 records were found. | Detected |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Relevant Windows persistence technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1047 | Windows Management Instrumentation | Relevant Windows execution technique; no dedicated detection or completed investigation. | Coverage gap |
 | T1569.002 | System Services: Service Execution | Relevant Windows service execution technique; no dedicated detection or completed investigation. | Coverage gap |
@@ -64,19 +64,20 @@ The matrix is based on:
 | windows_suspicious_public_directory_network_agent.yml | T1036.005 | Detects suspicious network-agent execution from a public directory. |
 | windows_powershell_sysmon_configuration_tampering.yml | T1562.001 (analyst mapping; CLI tag validation unavailable) | Detects PowerShell modifications to Sysmon Operational channel registry configuration. |
 | windows_suspicious_service_imagepath.yml | T1543.003 (analyst mapping) | Detects service ImagePath values pointing to temporary directories. |
+| windows_suspicious_scheduled_task_creation.yml | T1053.005 | Detects suspicious scheduled-task creation commands referencing Public-directory files or an alternate data stream. |
 
 ## 5. Coverage Summary
 
 | Coverage Category | Technique Entries |
 |---|---:|
-| Directly detected by existing Sigma rules | 6 |
+| Directly detected by existing Sigma rules | 7 |
 | Parent technique mappings | 2 |
 | Investigated without independent attack confirmation | 1 |
 | Observed behavior requiring mapping review | 1 |
 | Coverage gaps | 13 |
 | Total technique entries | 24 |
 
-Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The six directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1562.001, and T1543.003. Multiple Sigma rules cover T1003.001.
+Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The seven directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1562.001, T1543.003, and T1053.005. Multiple Sigma rules cover T1003.001.
 
 ## 6. Coverage Limitations
 
@@ -124,3 +125,13 @@ Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The 
 - Relationship: Adds file-staging visibility before or independently of process execution detections such as Rule 7.
 - ATT&CK mapping: No additional technique claimed; file creation alone is insufficient to establish a specific technique.
 - Limitation: Both matches come from the same controlled lab activity. Authorized software deployment and testing may produce similar events.
+
+
+## Rule 12 — Scheduled-task creation detection
+
+- Rule: `windows_suspicious_scheduled_task_creation.yml`
+- Source: Sysmon Event ID 1 (process creation).
+- Detection: Identifies `schtasks.exe` creation commands whose task actions reference files in the Windows Public directory or the observed alternate data stream indicator.
+- Dataset result: 2 matching events — `SoundIentifier` and `Disk Diag`.
+- ATT&CK mapping: T1053.005 — Scheduled Task.
+- Limitation: The events establish scheduled-task creation, not successful execution of the task actions or confirmed compromise. The matching indicators come from the controlled dataset and require tuning before broader deployment.
