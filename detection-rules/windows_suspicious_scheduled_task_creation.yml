@@ -1,0 +1,30 @@
+title: Suspicious Windows Scheduled Task Creation
+id: 8d4a6f21-7c93-4b5e-a2d1-9f6c3e8b5012
+status: experimental
+description: Detects schtasks.exe creating scheduled tasks that launch files from public user directories or commands referencing alternate data streams.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Cyberion ThreatShield
+date: 2026/12/18
+tags:
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    product: windows
+    category: process_creation
+    service: sysmon
+detection:
+    selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains|all:
+            - '/Create'
+            - '/TR'
+    suspicious_action:
+        CommandLine|contains:
+            - '\Users\Public\'
+            - 'Disk101.ini:'
+    condition: selection and suspicious_action
+falsepositives:
+    - Authorized administrative tasks launching scripts from public directories.
+    - Legitimate automation using alternate data streams.
+level: high
