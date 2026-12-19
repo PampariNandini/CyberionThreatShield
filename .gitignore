@@ -5,3 +5,6 @@ venv/
 .env
 .ipynb_checkpoints/
 *.log
+
+# Local SOC investigation notes
+dashboard/.local/

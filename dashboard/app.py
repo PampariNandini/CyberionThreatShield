@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+from datetime import datetime, timezone
 import re
 import subprocess
 import sys
@@ -247,6 +249,23 @@ footer {
 #MainMenu {
     visibility: hidden;
 }
+
+/* Fix text visibility in analyst input fields */
+.stTextArea textarea,
+.stTextInput input {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    background-color: #101d31 !important;
+    caret-color: #55d6ff !important;
+    opacity: 1 !important;
+}
+
+.stTextArea textarea::placeholder {
+    color: #91a7c2 !important;
+    -webkit-text-fill-color: #91a7c2 !important;
+    opacity: 1 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -331,6 +350,7 @@ with st.sidebar:
             "Overview",
             "Detection Rules",
             "MITRE ATT&CK",
+            "SOC Investigation",
             "Validation Center"
         ],
         label_visibility="visible"
@@ -561,6 +581,203 @@ elif page == "MITRE ATT&CK":
                 f"table = {detected_count}. Update the source matrix "
                 "after reviewing its technique entries."
             )
+
+
+
+# -------------------- SOC INVESTIGATION WORKBENCH --------------------
+
+elif page == "SOC Investigation":
+
+    section(
+        "SOC Investigation Workbench",
+        "Evidence-led case tracking and analyst documentation"
+    )
+
+    CASE_DIR = ROOT / "dashboard" / ".local"
+    CASE_FILE = CASE_DIR / "investigations.json"
+    CASE_DIR.mkdir(parents=True, exist_ok=True)
+
+    documented_cases = {
+        "CASE-001": {
+            "title": "LSASS Credential-Access Investigation",
+            "priority": "High",
+            "source": "Controlled Atomic Red Team laboratory activity",
+            "summary": (
+                "Investigated LSASS process access, remote-thread creation, "
+                "temporary executable activity and dump-file creation."
+            ),
+            "evidence": [
+                "80 correlated laboratory events documented",
+                "2 process creation events",
+                "37 remote-thread creation events",
+                "38 LSASS process-access events",
+                "1 file creation event",
+                "2 process termination events"
+            ],
+            "conclusion": (
+                "Evidence was consistent with controlled credential-access "
+                "simulation. Successful credential extraction was not established."
+            ),
+            "techniques": "T1003.001 · T1055"
+        },
+        "CASE-002": {
+            "title": "PowerShell Execution Investigation",
+            "priority": "Medium",
+            "source": "Sysmon and PowerShell laboratory event analysis",
+            "summary": (
+                "Investigated encoded PowerShell commands, decoded payloads, "
+                "parent processes, automation and download-related indicators."
+            ),
+            "evidence": [
+                "37 encoded-command events identified",
+                "12 unique decoded payloads examined",
+                "Parent processes included PowerShell and cmd.exe",
+                "Observed activity included administration, automation and lab setup"
+            ],
+            "conclusion": (
+                "The observed activity did not establish a confirmed compromise."
+            ),
+            "techniques": "T1059.001"
+        }
+    }
+
+    if CASE_FILE.exists():
+        try:
+            saved_cases = json.loads(CASE_FILE.read_text(encoding="utf-8"))
+            if not isinstance(saved_cases, dict):
+                saved_cases = {}
+        except (OSError, json.JSONDecodeError):
+            saved_cases = {}
+            st.warning("Saved investigation notes could not be read. A fresh local case record will be created.")
+    else:
+        saved_cases = {}
+
+    for case_id in documented_cases:
+        saved_cases.setdefault(case_id, {
+            "status": "Open",
+            "analyst": "",
+            "notes": ""
+        })
+
+    case_ids = list(documented_cases)
+    selected_id = st.selectbox(
+        "SELECT INVESTIGATION CASE",
+        case_ids,
+        format_func=lambda x: f"{x}  |  {documented_cases[x]['title']}"
+    )
+
+    case = documented_cases[selected_id]
+    saved = saved_cases[selected_id]
+
+    st.markdown("---")
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        metric_card("CASE ID", selected_id, "Documented investigation")
+    with c2:
+        metric_card("PRIORITY", case["priority"], "Based on investigation context")
+    with c3:
+        metric_card("STATUS", saved.get("status", "Open"), "Locally saved workflow state")
+
+    section("Investigation Summary", case["source"])
+    st.markdown(
+        f"""
+        <div class="panel">
+            <div class="panel-title">{case['title']}</div>
+            <div class="panel-caption">{case['summary']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    left, right = st.columns([1.15, 0.85])
+
+    with left:
+        section("Documented Evidence")
+        for item in case["evidence"]:
+            st.markdown(f"- {item}")
+
+        st.markdown("**MITRE ATT&CK context**")
+        st.code(case["techniques"])
+
+        st.markdown("**Documented conclusion**")
+        st.info(case["conclusion"])
+
+    with right:
+        section("Analyst Case Management")
+
+        status_options = ["Open", "In Progress", "Under Review", "Closed"]
+        current_status = saved.get("status", "Open")
+        if current_status not in status_options:
+            current_status = "Open"
+
+        new_status = st.selectbox(
+            "Investigation status",
+            status_options,
+            index=status_options.index(current_status),
+            key=f"case_status_{selected_id}"
+        )
+
+        analyst = st.text_input(
+            "Analyst name / identifier",
+            value=saved.get("analyst", ""),
+            key=f"case_analyst_{selected_id}"
+        )
+
+        notes = st.text_area(
+            "Investigation notes",
+            value=saved.get("notes", ""),
+            height=210,
+            placeholder="Record observations, follow-up actions, evidence references and investigation decisions...",
+            key=f"case_notes_{selected_id}"
+        )
+
+        if st.button(
+            "SAVE INVESTIGATION",
+            key=f"save_case_{selected_id}",
+            use_container_width=True
+        ):
+            saved_cases[selected_id] = {
+                "status": new_status,
+                "analyst": analyst,
+                "notes": notes,
+                "last_updated_utc": datetime.now(timezone.utc).isoformat()
+            }
+            try:
+                CASE_FILE.write_text(
+                    json.dumps(saved_cases, indent=2),
+                    encoding="utf-8"
+                )
+                st.success("Investigation saved locally.")
+            except OSError as exc:
+                st.error(f"Could not save investigation: {exc}")
+
+    st.markdown("---")
+    section("Investigation Register", "Status of documented cases")
+
+    register = []
+    for cid, details in documented_cases.items():
+        record = saved_cases.get(cid, {})
+        register.append({
+            "Case ID": cid,
+            "Investigation": details["title"],
+            "Priority": details["priority"],
+            "Status": record.get("status", "Open"),
+            "Analyst": record.get("analyst", "Unassigned") or "Unassigned",
+            "Notes recorded": "Yes" if record.get("notes", "").strip() else "No"
+        })
+
+    st.dataframe(
+        pd.DataFrame(register),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.caption(
+        "Evidence summaries are drawn from documented laboratory investigations. "
+        "These are not live SIEM alerts. Analyst notes and workflow statuses are "
+        "stored locally in dashboard/.local/ and are not committed to GitHub."
+    )
 
 
 # -------------------- VALIDATION CENTER --------------------
