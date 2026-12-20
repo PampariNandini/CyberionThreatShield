@@ -64,11 +64,11 @@ def run_unit_tests():
     matches = []
     with SOURCE.open(newline="", encoding="utf-8-sig") as file:
         for row in csv.DictReader(file):
-            if row.get("EVTX_FileName") == TARGET and matches_rule(row):
+            if matches_rule(row):
                 matches.append(row)
 
-    print("External Event ID 1102 records:", len(matches))
-    if len(matches) != 1:
+    print("External matching Event ID 1102 records:", len(matches))
+    if len(matches) != 21:
         print("FAIL: Expected exactly one matching external event.")
         return False
 

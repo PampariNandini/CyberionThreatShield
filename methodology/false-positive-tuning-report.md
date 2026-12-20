@@ -476,3 +476,8 @@ The two existing changes have different purposes:
 Neither change is counted as a verified reduction in production false positives.
 
 To complete the remaining requirement, the project needs representative benign enterprise telemetry, independently verified authorized activity, and repeatable before-and-after tests that demonstrate retained malicious coverage while reducing confirmed benign matches. Until that evidence is available, the three-rule false-positive-reduction requirement remains outstanding.
+
+
+### Rule 15 external dataset validation update
+
+The optional EVTX-ATTACK-SAMPLES CSV test was updated to evaluate all matching Security-channel Event ID 1102 records rather than restricting the test to a single EVTX filename. The external dataset contains 21 Security-channel Event ID 1102 records. The test now expects all 21 to satisfy the Rule 15 Event ID 1102 detection condition. This is dataset-specific validation, not a production detection-rate or false-positive-reduction measurement.
