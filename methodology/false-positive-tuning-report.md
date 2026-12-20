@@ -481,3 +481,14 @@ To complete the remaining requirement, the project needs representative benign e
 ### Rule 15 external dataset validation update
 
 The optional EVTX-ATTACK-SAMPLES CSV test was updated to evaluate all matching Security-channel Event ID 1102 records rather than restricting the test to a single EVTX filename. The external dataset contains 21 Security-channel Event ID 1102 records. The test now expects all 21 to satisfy the Rule 15 Event ID 1102 detection condition. This is dataset-specific validation, not a production detection-rate or false-positive-reduction measurement.
+
+### Additional administrative-context regression tests (2026-12-20)
+
+Added three synthetic regression cases to `scripts/test_powershell_encoded_sigma.py`:
+- WMI administrative query: detected and flagged for analyst review.
+- Ansible restart automation: detected and flagged for analyst review.
+- NuGet provider installation: detected and flagged for analyst review.
+
+Validation: 11/11 synthetic regression tests passed; Sigma validation reported zero errors, condition errors, or issues. The dataset evaluation reported 37 encoded-command matches across 417 Sysmon process events.
+
+These synthetic cases validate rule behavior, not confirmed benign activity or measured false-positive reduction. No detection exclusions were introduced.

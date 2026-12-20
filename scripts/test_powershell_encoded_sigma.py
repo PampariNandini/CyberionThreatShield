@@ -27,6 +27,9 @@ def run_regression_tests():
         ("Missing command line", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "", False),
         ("Missing image", "", "powershell.exe -EncodedCommand QUJD", False),
         ("Unrelated substring", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "powershell.exe -encoding UTF8", False),
+        ("WMI administrative query - analyst review", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "powershell.exe -EncodedCommand V01J", True),
+        ("Ansible restart - analyst review", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "powershell.exe -EncodedCommand QU5TSUJMRQ==", True),
+        ("NuGet installation - analyst review", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "powershell.exe -EncodedCommand TlVHRVQ=", True),
     ]
 
     passed = 0
