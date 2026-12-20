@@ -80,14 +80,14 @@ The matrix is based on:
 | Coverage gaps | 12 |
 | Total technique entries | 24 |
 
-Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The nine directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1562.001, T1543.003, T1053.005, and T1070.001. Multiple Sigma rules cover T1003.001.
+Note: Parent techniques and sub-techniques are separate ATT&CK identifiers. The nine directly detected technique entries are T1003.001, T1055, T1059.001, T1036.005, T1105, T1562.001, T1543.003, T1070.001, and T1053.005. T1105 is supported by Rule 14's four matching controlled-lab events; this detection evidence does not independently confirm a real-world attack. Multiple Sigma rules cover T1003.001.
 
 ## 6. Coverage Limitations
 
 - This matrix represents the current project scope and evidence, not complete enterprise ATT&CK coverage.
 - A validated Sigma rule does not mean it has been deployed in a production SIEM.
 - Dataset matches do not independently establish malicious activity.
-- T1105 is included as investigative context, not as a confirmed attack.
+- T1105 is directly detected by Rule 14 in controlled-lab data; matching events do not independently confirm a real-world attack.
 - T1218.011 requires further mapping review; the current Rundll32 rule is tagged T1003.001.
 - Coverage-gap entries are planned areas for future detection engineering, not observed incidents.
 - Parent techniques are included for hierarchy and reporting clarity.

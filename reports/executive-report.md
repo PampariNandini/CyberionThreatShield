@@ -97,20 +97,25 @@ The current coverage matrix contains 24 technique entries:
 
 | Coverage Category | Entries |
 |---|---:|
-| Directly detected | 8 |
+| Directly detected | 9 |
 | Parent technique mappings | 2 |
 | Investigated without independent attack confirmation | 0 |
 | Observed behavior requiring mapping review | 1 |
-| Coverage gaps | 13 |
+| Coverage gaps | 12 |
 | Total | 24 |
 
 Directly detected techniques:
 - T1003.001 - OS Credential Dumping: LSASS Memory
 - T1055 - Process Injection
-- T1059.001 - PowerShell
-- T1036.005 - Match Legitimate Resource Name or Location
+- T1059.001 - Command and Scripting Interpreter: PowerShell
+- T1036.005 - Masquerading: Match Legitimate Resource Name or Location
+- T1105 - Ingress Tool Transfer
+- T1562.001 - Impair Defenses: Disable or Modify Tools
+- T1543.003 - Create or Modify System Process: Windows Service
+- T1070.001 - Indicator Removal: Clear Windows Event Logs
+- T1053.005 - Scheduled Task/Job: Scheduled Task
 
-The matrix distinguishes direct detection from investigative context, parent mappings, and coverage gaps.
+The matrix distinguishes direct Sigma-rule detections from parent technique mappings, observed behavior requiring mapping review, and coverage gaps. Detection matches are based on available controlled-lab evidence and do not independently establish malicious intent.
 
 ## 7. Incident Response and IOC Research
 
@@ -143,14 +148,14 @@ Other reviewed rules were left unchanged where the available evidence did not ju
 - Custom Python matching scripts are not equivalent to full SIEM rule execution.
 - Production alert volume, precision, recall, and false-positive rates have not been measured.
 - No live AWS integration, production SIEM deployment, or automated response execution is included.
-- Thirteen ATT&CK technique entries remain coverage gaps in the current matrix.
+- Twelve ATT&CK technique entries remain coverage gaps in the current matrix.
 
 ## 10. Current Project Status
 
 | Deliverable | Current Status |
 |---|---|
 | Sigma detection rules | 15 of 15 completed |
-| MITRE ATT&CK matrix | 24 technique entries documented; 7 directly detected |
+| MITRE ATT&CK matrix | 24 technique entries documented; 9 directly detected |
 | Threat hunts | 2 of 2 completed |
 | Incident case reports | 2 of 2 completed |
 | Incident response playbooks | 3 of 3 completed |
