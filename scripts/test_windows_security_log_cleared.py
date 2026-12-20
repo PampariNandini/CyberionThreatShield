@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Self-contained unit tests for Windows Security Event ID 1102 detection."""
+"""Regression and optional external dataset tests for Windows Event ID 1102."""
 
 import csv
 import sys
 from pathlib import Path
 
-RULE_ID = 1102
 SOURCE = Path("/tmp/EVTX-ATTACK-SAMPLES/evtx_data.csv")
-TARGET = "DE_1102_security_log_cleared.evtx"
+EXPECTED_EXTERNAL_MATCHES = 21
 
 def matches_rule(event):
     return (
-        str(event.get("EventID", "")) == str(RULE_ID)
-        and event.get("Channel") == "Security"
+        str(event.get("EventID", "")) == "1102"
+        and event.get("Channel", "") == "Security"
     )
 
 def run_unit_tests():
@@ -26,39 +25,47 @@ def run_unit_tests():
         "SystemTime": "2019-03-19 23:35:07.524200",
     }
 
-    negative_events = [
-        {"EventID": "4624", "Channel": "Security"},
-        {"EventID": "1101", "Channel": "Security"},
-        {"EventID": "1102", "Channel": "System"},
-        {"EventID": "4688", "Channel": "Security"},
+    cases = [
+        ("Detects Security Event ID 1102", fixture, True),
+        ("Rejects Security Event ID 4624", {"EventID": "4624", "Channel": "Security"}, False),
+        ("Rejects Security Event ID 1101", {"EventID": "1101", "Channel": "Security"}, False),
+        ("Rejects Event ID 1102 in System channel", {"EventID": "1102", "Channel": "System"}, False),
+        ("Rejects Event ID 1102 in Application channel", {"EventID": "1102", "Channel": "Application"}, False),
+        ("Rejects missing event ID", {"Channel": "Security"}, False),
+        ("Rejects missing channel", {"EventID": "1102"}, False),
     ]
 
-    checks = {
-        "Detects Event ID 1102 in Security channel": matches_rule(fixture),
-        "Rejects unrelated Event ID 4624": not matches_rule(negative_events[0]),
-        "Rejects unrelated Event ID 1101": not matches_rule(negative_events[1]),
-        "Rejects Event ID 1102 outside Security channel": not matches_rule(negative_events[2]),
-        "Rejects unrelated Event ID 4688": not matches_rule(negative_events[3]),
-        "Validates Windows Event Log provider": fixture["ProviderName"] == "Microsoft-Windows-Eventlog",
-        "Validates event computer": fixture["Computer"] == "PC01.example.corp",
-        "Validates initiating account": fixture["SubjectUserName"] == "user01",
-        "Validates account domain": fixture["SubjectDomainName"] == "EXAMPLE",
-        "Validates event timestamp": fixture["SystemTime"] == "2019-03-19 23:35:07.524200",
+    passed = 0
+    print("===== RULE 15 REGRESSION TESTS =====")
+    for name, event, expected in cases:
+        actual = matches_rule(event)
+        success = actual == expected
+        print(f"{'PASS' if success else 'FAIL'}: {name}")
+        passed += success
+
+    metadata = {
+        "ProviderName": "Microsoft-Windows-Eventlog",
+        "Computer": "PC01.example.corp",
+        "SubjectUserName": "user01",
+        "SubjectDomainName": "EXAMPLE",
+        "SystemTime": "2019-03-19 23:35:07.524200",
     }
 
-    print("===== RULE 15 SELF-CONTAINED UNIT TEST =====")
-    for name, passed in checks.items():
-        print(f"{'PASS' if passed else 'FAIL'}: {name}")
+    for field, expected in metadata.items():
+        success = fixture.get(field) == expected
+        print(f"{'PASS' if success else 'FAIL'}: Fixture metadata {field}")
+        passed += success
 
-    failed = sum(not passed for passed in checks.values())
-    print(f"\nUnit tests passed: {len(checks) - failed}/{len(checks)}")
-    if failed:
-        return False
+    total = len(cases) + len(metadata)
+    print(f"\nRegression tests passed: {passed}/{total}")
+    return passed == total
 
+def run_external_test():
     print("\n===== OPTIONAL EXTERNAL DATASET TEST =====")
+
     if not SOURCE.is_file():
         print("SKIP: External EVTX-ATTACK-SAMPLES CSV is unavailable.")
-        print("Unit tests remain independently reproducible.")
+        print("Self-contained regression tests remain independently reproducible.")
         return True
 
     matches = []
@@ -68,12 +75,36 @@ def run_unit_tests():
                 matches.append(row)
 
     print("External matching Event ID 1102 records:", len(matches))
-    if len(matches) != 21:
-        print("FAIL: Expected exactly one matching external event.")
+
+    if len(matches) != EXPECTED_EXTERNAL_MATCHES:
+        print(
+            f"FAIL: Expected {EXPECTED_EXTERNAL_MATCHES} matching records, "
+            f"found {len(matches)}."
+        )
         return False
 
-    print("PASS: Expected external event detected.")
+    required_fields = (
+        "Channel",
+        "ProviderName",
+        "Computer",
+        "SystemTime",
+        "SubjectDomainName",
+        "SubjectUserName",
+    )
+
+    incomplete = [
+        index for index, row in enumerate(matches, start=1)
+        if any(not row.get(field, "").strip() for field in required_fields)
+    ]
+
+    if incomplete:
+        print("FAIL: Missing metadata in matching records:", incomplete)
+        return False
+
+    print("PASS: All 21 matching records contain the required event metadata.")
     return True
 
 if __name__ == "__main__":
-    sys.exit(0 if run_unit_tests() else 1)
+    unit_ok = run_unit_tests()
+    external_ok = run_external_test()
+    sys.exit(0 if unit_ok and external_ok else 1)
