@@ -144,3 +144,32 @@ A validated Sigma rule does not mean it has been deployed in a production SIEM. 
 ## Project Scope
 
 Detection engineering, threat hunting, telemetry analysis, investigation documentation, and response guidance. The included dashboard is a local project tool; this repository does not provide a production SIEM deployment, live AWS integration, or automated SOAR response execution.
+
+## Dashboard Screenshots
+
+### Security Operations Overview
+![Cyberion Overview](docs/screenshots/overview.png)
+
+### Detection Rules
+![Detection Rules](docs/screenshots/detection-rules.png)
+
+### MITRE ATT&CK Coverage
+![MITRE ATT&CK](docs/screenshots/mitre-attack.png)
+
+### SOC Investigation
+![SOC Investigation](docs/screenshots/soc-investigation.png)
+
+## Demonstration Workflow
+
+1. Review the Windows telemetry datasets.
+2. Inspect the Sigma detection rules.
+3. Validate rules using `sigma check detection-rules/`.
+4. Run Python tests using `python3 scripts/run_all_tests.py`.
+5. Review MITRE ATT&CK technique mappings.
+6. Examine documented security investigations in the SOC dashboard.
+
+## Validation Limitations
+
+- The optional external EVTX-ATTACK-SAMPLES CSV test requires an external dataset.
+- Measurable false-positive reduction across three rules has not yet been established using sufficient benign telemetry.
+- This project is a local detection engineering and threat hunting platform, not a production SIEM.
